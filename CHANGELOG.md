@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Studio finds graphs in any folder.** An agent can make a graph in a folder that is not the project you have open. Every graph create and write now notes its folder in `~/.gptimage/studio-projects.jsonl`, and `gpt-image studio projects [--json]` or `studio_list {all_projects: true}` lists every folder that still has graphs, newest first, including folders known only from the spend ledger. ADE 0.0.131's Studio uses it. [docs/STUDIO.md](docs/STUDIO.md#other-projects).
+
 ## 0.7.0 - 2026-11-28
 
 - **Behaviour change for paid API users:** `flare` and `sunburst` now mean GPT-Image-2.6 (`gpt-image-2.6-flare`, `gpt-image-2.6-sunburst`), and the API default is `gpt-image-2.6-sunburst`. In v0.6.0 they meant 2.5. To keep 2.5, use `flare-2.5` / `sunburst-2.5` or the full ID, in calls, profiles (`imageModel`) and `GPT_IMAGE_API_MODEL`. Sidecars written by earlier versions recorded the full ID, so `--from` / `from_image` replays them on the model they were made with. Per-token rates are unchanged, but 2.6 renders low and medium quality with more output tokens, so those images cost more: by OpenAI's calculator a low 1024x1024 image is about $0.025 on 2.6 against $0.006 on 2.5, medium $0.043 against $0.013; high is the same ($0.053). See docs/MODELS.md.
