@@ -42,3 +42,6 @@ auth.json.*
 .clipboard-images/
 .secrets
 .secrets.*
+
+# Studio state when this repo is itself the project (test graphs, spend ledger); evidence lives in bench/
+.gptimage/
