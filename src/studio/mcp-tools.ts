@@ -40,9 +40,14 @@ export function registerStudioTools(server: McpServer) {
 
   server.registerTool("studio_list", {
     title: "List Studio graphs",
-    description: "Graphs in a project with revision, size and last run, and the project's canon entries (named characters, places, products, looks).",
-    inputSchema: { project },
+    description: "Graphs in a project with revision, size and last run, and the project's canon entries (named characters, places, products, looks). all_projects lists every folder on this machine that has graphs instead.",
+    inputSchema: { project, all_projects: z.boolean().optional().describe("List every folder with graphs, newest first, instead of one project's graphs.") },
   }, wrap(async a => {
+    if (a.all_projects) {
+      const { listProjects } = await import("./projects.js");
+      const all = await listProjects();
+      return all.projects.length ? `Folders with Studio graphs (newest first):\n${all.projects.map(p => `  ${p.project}  ${p.graphs} graph(s)${p.touched ? `  touched ${p.touched}` : ""}`).join("\n")}` : "No folders with Studio graphs yet.";
+    }
     const r = await listGraphs({ project: a.project });
     const canon = r.canon.length ? `\nCanon (use with a canon node):\n${r.canon.map(c => `  ${c.name}  ${c.kind}  ${c.images} image(s)  "${c.description.slice(0, 100)}${c.description.length > 100 ? "…" : ""}"`).join("\n")}` : "";
     if (!r.graphs.length) return `No Studio graphs in ${r.project}. Create one with studio_create (see studio_guide).${canon}`;

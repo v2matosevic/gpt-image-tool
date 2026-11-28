@@ -12,6 +12,7 @@ const HELP = `gpt-image studio: node-graph image workflows (subscription by defa
 Usage: gpt-image studio <command> [graph] [options]
 
   list                                 Graphs in the project
+  projects                             Every folder with graphs, newest first (not only this project)
   guide [topic]                        The agent guide (${GUIDE_TOPICS.join(", ")})
   get <graph> [--node id] [--raw]      Snapshot, one node in full, or raw graph+state JSON
   create --spec <json|@file|->         Create from {name, slug?, nodes, connections, groups, copy_from?}
@@ -98,6 +99,12 @@ export async function studioMain(argv: string[]): Promise<number> {
     const who = { human: Boolean(flags.human), project: flags.project as string | undefined, actor: (flags.actor as string | undefined) ?? (process.env.GPT_IMAGE_STUDIO_ACTOR || "cli") };
     const out = (data: unknown, human: string) => { process.stdout.write(json ? JSON.stringify({ ok: true, ...(data as object) }, null, 2) + "\n" : human + "\n"); };
     switch (cmd) {
+      case "projects": {
+        const { listProjects } = await import("./projects.js");
+        const r = await listProjects();
+        out(r, r.projects.length ? r.projects.map(p => `${p.project}\t${p.graphs} graph(s)\t${p.touched ?? ""}`).join("\n") : "No folders with graphs yet.");
+        return 0;
+      }
       case "list": {
         const r = await listGraphs(who);
         out(r, (r.graphs.length ? r.graphs.map((g: any) => `${g.slug}\t${g.name ?? g.error}\trev ${g.revision ?? "?"}`).join("\n") : `No graphs in ${r.project}.`) +

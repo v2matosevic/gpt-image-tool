@@ -174,7 +174,7 @@ Node-graph workflows. The subscription renders by default; a node uses the paid 
 | Tool | Purpose | Key inputs |
 | --- | --- | --- |
 | `studio_guide` | Node types with every setting, ops, running, handoff, shot language, worked example; topic `renderer` for the paid API rule, ladder, costs and limits | `topic`, `renderer` |
-| `studio_list` | Graphs in a project | `project` |
+| `studio_list` | Graphs in a project, or every folder with graphs | `project`, `all_projects` |
 | `studio_get` | Text snapshot, or one node in full with take paths | `graph`, `node` |
 | `studio_create` | Create from nodes (your refs) and connections, all or nothing; or `copy_from` another graph; or a `recipe` | `name`, `nodes`, `connections`, `groups`, `copy_from`, `recipe`, `subject`, `path` |
 | `studio_edit` | Apply ops together or not at all | `graph`, `ops`, `expect_revision` |

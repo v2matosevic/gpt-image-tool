@@ -419,10 +419,19 @@ Reading another project's graphs and copying from them (`studio_create` with
 allowed. Writes go only to the project passed, so a write into another project
 requires naming it.
 
+Finding graphs across folders. An agent can put a graph in any folder, including one
+that is not an open workspace. Every graph create and write appends its project to
+`~/.gptimage/studio-projects.jsonl` (`$GPT_IMAGE_SECRETS_HOME/.gptimage/` when set; one
+JSON line per project per process per minute, no lock; a failed append never fails the
+write). `gpt-image studio projects [--json]` and `studio_list {all_projects: true}` fold
+that file and the projects named in the user spend ledger (which predates it) into the
+folders that still have graphs, newest first: `{projects: [{project, name, graphs,
+touched}], index}`. ADE's Studio lists them beside the open workspaces.
+
 ## CLI
 
 ```text
-gpt-image studio list | guide [topic] | get <graph> [--node id] [--raw]
+gpt-image studio list | projects | guide [topic] | get <graph> [--node id] [--raw]
 gpt-image studio create --spec <json|@file|->
 gpt-image studio edit <graph> --ops <json|@file|-> [--expect-revision N]
 gpt-image studio run <graph> [--scope s] [--nodes a,b] [--new-take] [--concurrency n]

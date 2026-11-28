@@ -9,6 +9,7 @@ import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { randomBytes } from "node:crypto";
 import { GRAPH_SCHEMA, STATE_SCHEMA, type GraphFile, type GraphNode, type Issue, type StateFile, type StudioEvent } from "./types.js";
 import { tool } from "./say.js";
+import { noteProject, projectOfGraphDir } from "./projects.js";
 
 export class StudioError extends Error {
   constructor(public code: string, message: string, public fix?: string, public issues?: Issue[]) {
@@ -282,6 +283,7 @@ export async function createGraphFiles(dir: string, graph: GraphFile, state: Sta
     await atomicWrite(paths(dir).graph, serializeGraph(graph));
     await atomicWrite(paths(dir).state, JSON.stringify(state, null, 2) + "\n");
   });
+  await noteProject(projectOfGraphDir(dir));
 }
 
 // ---------------------------------------------------------------- events
@@ -354,6 +356,7 @@ export async function mutate<T>(dir: string, actor: string, fn: (graph: GraphFil
     await atomicWrite(paths(dir).state, JSON.stringify(state, null, 2) + "\n");
     await appendEvents(dir, events);
     await appendFeedback(dir, (out.feedback ?? []).map(f => ({ ts, by: actor, graph: graph.slug, ...f })));
+    await noteProject(projectOfGraphDir(dir));
     return { result: out.result, revision: graph.revision, stateRevision: state.revision, graphChanged, events };
   });
 }
