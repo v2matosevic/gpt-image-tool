@@ -133,12 +133,18 @@ export function connect(graph: GraphFile, from: string, to: string, toHandle?: s
 
 /** Place nodes that have no position: column by depth, below the existing nodes of that column.
  *  Positions a person or agent set are never moved. */
-export function placeNodes(graph: GraphFile, ids?: Set<string>, all = false): void {
+/** Each node's column: 0 for a node with no inputs, else one past its deepest input. */
+function nodeDepths(graph: GraphFile): Map<string, number> {
   const depth = new Map<string, number>();
   for (const id of topoOrder(graph)) {
     const parents = inputsOf(graph, id).map(e => depth.get(e.from) ?? 0);
     depth.set(id, parents.length ? Math.max(...parents) + 1 : 0);
   }
+  return depth;
+}
+
+export function placeNodes(graph: GraphFile, ids?: Set<string>, all = false): void {
+  const depth = nodeDepths(graph);
   // Next free y per column: below the bottom of every node already placed there.
   const colNext = new Map<number, number>();
   for (const n of graph.nodes) {
@@ -363,6 +369,17 @@ export async function applyOps(graph: GraphFile, state: StateFile, ops: unknown[
     applied.push(await applyOne(graph, state, op, path, ctx, placed));
   }
   checkSweeps(graph);
+  // Nodes nobody placed follow the wiring: a graph built node by node and connected afterwards
+  // would otherwise keep every node in the first column. Only a node whose column (its depth)
+  // changed is placed again, so one new wire does not reshuffle a settled graph. Pinned nodes
+  // never move.
+  if (ops.some(o => ["add", "remove", "connect", "disconnect"].includes((o as Op)?.op))) {
+    for (const [id, col] of nodeDepths(graph)) {
+      const n = graph.nodes.find(x => x.id === id);
+      if (!n?.position || n.position.pinned || n.type === "note") continue;
+      if (Math.round(n.position.x / COL_W) !== col) { delete n.position; placed.add(id); }
+    }
+  }
   placeNodes(graph, placed);
   return applied;
 }

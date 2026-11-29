@@ -346,6 +346,7 @@ interface; schema names carry a version.
 | `../_budget/<YYYY-MM-DD>.jsonl` | runs, direct API calls, `budget --grant` | Per project, next to the graph folders, one file per local day. One JSON object per line with `schema: "gpt-image-studio/budget@1"` and `t`: `reserve` `{id, ts, day, run, chain, graph, node, slot, estimate, model, funding: "limit"\|"grant:<id>", by}` (`graph` is `_direct` for tool calls outside Studio), `settle` `{id, ts, cost, uncertain?, take?, note?}` (in the reservation's day file; ids `s<YYYYMMDD>-...` name it), `grant` `{id, ts, day, amount, graph?, approvedBy, words, expires, source: "agent"\|"app", by}`. Append-only, under `_budget/.lock`. A reservation without a settlement counts at its estimate. `_budget/ledger.jsonl` (2026-11-28 only, before per-day files) is still read, never written. |
 | `~/.gptimage/budget/<YYYY-MM-DD>.jsonl` | the same writers | User level, across projects: `reserve` `{id, ts, day, project, graph, estimate, funding, by}` and `settle` `{id, ts, cost}`, same schema and ids. User limits: `~/.gptimage/config.json`. |
 | `assets/` | runs, reference imports | Image files. Generated ones keep the usual JSON sidecar. |
+| `../_canvas.json` | `studio place` | Per project, next to the graph folders (added 2026-11-29). `gpt-image-studio/canvas@1`: `boards: {<slug>: {x, y, at, by}}`, sorted by slug. A board's place is the canvas point of its graph's own (0, 0): ADE shows every graph of a folder on one canvas and draws each node at place + `node.position`, so moving a board never rewrites its graph. A graph with no entry is laid out by the reader. Written under `_canvas.lock`; an unreadable file is refused, never overwritten. |
 | `handoff/<name>/` | handoff runs | The package above. |
 
 Rules:
@@ -434,6 +435,7 @@ touched}], index}`. ADE's Studio lists them beside the open workspaces.
 gpt-image studio list | projects | guide [topic] | get <graph> [--node id] [--raw]
 gpt-image studio create --spec <json|@file|->
 gpt-image studio edit <graph> --ops <json|@file|-> [--expect-revision N]
+gpt-image studio place <graph> --x N --y N | --clear   (where its board sits on the folder's canvas)
 gpt-image studio run <graph> [--scope s] [--nodes a,b] [--new-take] [--concurrency n]
                      [--dry-run] [--resume] [--stop] [--wait s] [--foreground]
                      [--max-run-cost dollars] [--max-day-cost dollars]

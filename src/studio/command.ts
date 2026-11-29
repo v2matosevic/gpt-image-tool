@@ -17,6 +17,7 @@ Usage: gpt-image studio <command> [graph] [options]
   get <graph> [--node id] [--raw]      Snapshot, one node in full, or raw graph+state JSON
   create --spec <json|@file|->         Create from {name, slug?, nodes, connections, groups, copy_from?}
   edit <graph> --ops <json|@file|->    Apply ops together or not at all [--expect-revision N]
+  place <graph> --x N --y N | --clear  Where the graph's board sits on the folder's shared canvas
   run <graph> [--scope all|id|id+] [--nodes a,b] [--new-take] [--concurrency 1-3]
               [--dry-run] [--resume] [--stop] [--wait seconds] [--foreground]
               [--max-run-cost dollars] [--max-day-cost dollars]   (lower the spend limits only)
@@ -46,7 +47,7 @@ interface Flags { [k: string]: string | boolean | undefined }
 function parse(argv: string[]): { pos: string[]; flags: Flags } {
   const pos: string[] = [];
   const flags: Flags = {};
-  const bools = new Set(["human", "json", "raw", "new-take", "dry-run", "resume", "stop", "foreground", "all-takes", "help", "yes", "from-app"]);
+  const bools = new Set(["human", "json", "raw", "new-take", "dry-run", "resume", "stop", "foreground", "all-takes", "help", "yes", "from-app", "clear"]);
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
     if (a === "-h") { flags.help = true; continue; }
@@ -141,6 +142,14 @@ ${memory}` : "");
         out(r, editText(r));
         return 0;
       }
+      case "place": {
+        const { placeBoard } = await import("./canvas.js");
+        const slug = need(pos, 1, "graph slug");
+        if (!flags.clear && (flags.x === undefined || flags.y === undefined)) throw new StudioError("BAD_ARGS", "place needs --x and --y, or --clear.", "gpt-image studio place <graph> --x 0 --y 1200");
+        const r = await placeBoard(resolveProject(who.project), slug, flags.clear ? null : { x: flags.x, y: flags.y }, who.actor);
+        out(r, r.place ? `${slug} sits at ${r.place.x}, ${r.place.y}.` : `${slug} is laid out automatically again.`);
+        return 0;
+      }
       case "run": {
         const foreground = Boolean(flags.foreground);
         const r: any = await runGraph(need(pos, 1, "graph slug"), {
@@ -225,7 +234,7 @@ ${memory}` : "");
         return 0;
       }
       default:
-        throw new StudioError("BAD_ARGS", `Unknown studio command "${cmd}".`, "Commands: list, guide, get, create, edit, run, status, budget, nodes, sheet, page, study, events, view, perception.");
+        throw new StudioError("BAD_ARGS", `Unknown studio command "${cmd}".`, "Commands: list, guide, get, create, edit, place, run, status, budget, nodes, sheet, page, study, events, view, perception.");
     }
   } catch (e) {
     const err = e instanceof StudioError ? { code: e.code, message: e.message, fix: e.fix, issues: e.issues } : { code: "ERROR", message: e instanceof Error ? e.message : String(e) };

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **One canvas per folder.** `gpt-image studio place <graph> --x N --y N` (or `--clear`) records where a graph's board sits on the folder's shared canvas, in `.gptimage/studio/_canvas.json` (`gpt-image-studio/canvas@1`). Node positions stay graph-local, so moving a board never changes its graph. `studio list --json` now reports each graph's `created` date and `place`. ADE's Studio shows every graph of a folder as a board on one canvas. [docs/STUDIO.md](docs/STUDIO.md#storage-contract).
+- **Nodes nobody placed follow their wiring.** A graph built node by node and wired afterwards kept every node in the first column. Now an edit that adds, removes, connects or disconnects re-places each unpinned node whose column changed; nodes whose column stays, and every node a person or agent placed, do not move.
 - **Studio finds graphs in any folder.** An agent can make a graph in a folder that is not the project you have open. Every graph create and write now notes its folder in `~/.gptimage/studio-projects.jsonl`, and `gpt-image studio projects [--json]` or `studio_list {all_projects: true}` lists every folder that still has graphs, newest first, including folders known only from the spend ledger. ADE 0.0.131's Studio uses it. [docs/STUDIO.md](docs/STUDIO.md#other-projects).
 
 ## 0.7.0 - 2026-11-28

@@ -18,13 +18,16 @@ const actorOf = (w: Who) => w.actor?.trim() || process.env.GPT_IMAGE_STUDIO_ACTO
 export async function listGraphs(w: Who = {}) {
   const project = resolveProject(w.project);
   const graphs = [];
+  const { readCanvas } = await import("./canvas.js");
+  const places = (await readCanvas(project).catch(() => undefined))?.boards ?? {};
   for (const slug of await listGraphSlugs(project)) {
     const dir = graphDir(project, slug);
     try {
       const g = await readGraph(dir);
       const jobs = await listRecords(dir);
       const last = jobs.length ? await readRecord(dir, jobs.at(-1)!).catch(() => undefined) : undefined;
-      graphs.push({ slug, name: g.name, revision: g.revision, nodes: g.nodes.length, updated: g.updated, lastRun: last ? { job: last.id, status: last.status, finished: last.finished } : undefined, path: dir });
+      graphs.push({ slug, name: g.name, revision: g.revision, nodes: g.nodes.length, created: g.created, updated: g.updated, lastRun: last ? { job: last.id, status: last.status, finished: last.finished } : undefined, path: dir,
+        ...(places[slug] ? { place: { x: places[slug]!.x, y: places[slug]!.y } } : {}) });
     } catch (e) {
       graphs.push({ slug, error: e instanceof Error ? e.message : String(e), path: dir });
     }
