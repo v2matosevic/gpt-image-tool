@@ -17,7 +17,7 @@ try {
   const packageVersion = JSON.parse(readFileSync(resolve('package.json'), 'utf8')).version;
   assert.equal(client.getServerVersion()?.version, packageVersion, 'MCP version must match the package release');
   const { tools } = await client.listTools();
-  const studio = ['studio_guide', 'studio_list', 'studio_get', 'studio_create', 'studio_edit', 'studio_run', 'studio_status', 'studio_view', 'studio_budget'];
+  const studio = ['studio_guide', 'studio_attention', 'studio_list', 'studio_get', 'studio_create', 'studio_edit', 'studio_run', 'studio_status', 'studio_view', 'studio_budget'];
   const expected = ['generate_image', 'preview_image_request', 'export_logo_kit', 'create_brand_board', 'edit_image', 'upscale_image', 'export_web_assets', 'remove_background', 'compose_overlay', 'create_social_card', 'create_social_carousel', 'strip_image_metadata', 'list_image_presets', ...studio];
   assert.deepEqual(tools.map(t => t.name).sort(), expected.sort());
   for (const name of ["generate_image", "edit_image", "upscale_image", "export_web_assets", "remove_background", "create_social_card", "create_social_carousel"]) {
@@ -77,5 +77,6 @@ try {
   assert.match(await readFile(join(studioProject, '.gptimage', 'studio', 'smoke', 'handoff', 'hand', 'handoff.md'), 'utf8'), /Smoke test package/);
   assert.match(await call('studio_view', { graph: 'smoke' }), /preview /);
   assert.match(await call('studio_list', {}), /smoke/);
+  assert.match(await call('studio_attention', {}), /without a verdict|Nothing needs attention/);
   console.log(`MCP handshake passed: ${tools.length} tools; preset catalog, preview, logo kit, brand board and a Studio loop (create, refusal, concurrent CLI edit, detached handoff run, view) called offline.`);
 } finally { await client.close(); await rm(scratch, { recursive: true, force: true }); }

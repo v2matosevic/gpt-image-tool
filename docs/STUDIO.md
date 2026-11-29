@@ -348,6 +348,7 @@ interface; schema names carry a version.
 | `assets/` | runs, reference imports | Image files. Generated ones keep the usual JSON sidecar. |
 | `../_canvas.json` | `studio place` | Per project, next to the graph folders (added 2026-11-29). `gpt-image-studio/canvas@1`: `boards: {<slug>: {x, y, at, by}}`, sorted by slug. A board's place is the canvas point of its graph's own (0, 0): ADE shows every graph of a folder on one canvas and draws each node at place + `node.position`, so moving a board never rewrites its graph. A graph with no entry is laid out by the reader. Written under `_canvas.lock`; an unreadable file is refused, never overwritten. |
 | `handoff/<name>/` | handoff runs | The package above. |
+| `.previews/<name>-512.png` | runs, `studio previews` | Card previews (added 2026-11-29): the run writes one per image take, at most 512 px on the long edge, PNG. `<name>` is the take's `asset` path with every run of characters other than letters, digits, `.` and `-` replaced by `_` (`assets/gen-t3.png` → `assets_gen-t3.png-512.png`). A cache, never a source: gitignored, may be missing (older takes, a failed decode); a reader then shows the asset. Written under a temporary name and renamed, so a reader never sees half a file. `studio previews [graph...]` makes the missing ones. |
 
 Rules:
 
@@ -436,6 +437,8 @@ gpt-image studio list | projects | guide [topic] | get <graph> [--node id] [--ra
 gpt-image studio create --spec <json|@file|->
 gpt-image studio edit <graph> --ops <json|@file|-> [--expect-revision N]
 gpt-image studio place <graph> --x N --y N | --clear   (where its board sits on the folder's canvas)
+gpt-image studio attention [--limit n]   (every graph: a person's open comments, failures, images without a verdict)
+gpt-image studio previews [graph...]     (make missing 512 px card previews)
 gpt-image studio run <graph> [--scope s] [--nodes a,b] [--new-take] [--concurrency n]
                      [--dry-run] [--resume] [--stop] [--wait s] [--foreground]
                      [--max-run-cost dollars] [--max-day-cost dollars]

@@ -211,8 +211,8 @@ export const NODE_SPECS: Record<NodeType, NodeSpec> = {
   note: {
     type: "note", summary: "A comment or feedback attached to a node (settings.on), with author. Not part of the data flow.",
     inputs: [], outputs: [],
-    settings: z.object({ text, on: z.string(), author: short, resolved: z.boolean() }).partial({ on: true, author: true, resolved: true }).strict(),
-    docs: { text: "The note.", on: "Node id it is about.", author: "Who wrote it.", resolved: "Mark addressed." },
+    settings: z.object({ text, on: z.string(), author: short, resolved: z.boolean(), human: z.boolean() }).partial({ on: true, author: true, resolved: true, human: true }).strict(),
+    docs: { text: "The note.", on: "Node id it is about.", author: "Who wrote it.", resolved: "Mark addressed.", human: "Set by the engine when a person wrote it (ADE, CLI --human)." },
     textField: "text", work: "none",
   },
 };

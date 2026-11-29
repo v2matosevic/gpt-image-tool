@@ -13,6 +13,7 @@ import { randomBytes } from "node:crypto";
 import { evaluate, slotKey, slotsToRun, type NodeEval, type Slot } from "./evaluate.js";
 import { descendants, fileSha, findNode, importReference, inputsOf, nodeState, topoOrder } from "./graph.js";
 import { workOf, NODE_SPECS } from "./nodes.js";
+import { CARD_PREVIEW, ensurePreview } from "./previews.js";
 import { managedSpend } from "../spend.js";
 import { StudioError, assetRel, atomicWrite, graphDir, mutate, now, paths, pidAlive, readBoth, readJson, sleep, type EventInput } from "./store.js";
 import type { Executors, ExecutorKind, ExecOutput } from "./execute.js";
@@ -564,6 +565,8 @@ export async function runJob(project: string, slug: string, job: string, executo
             held = undefined;
           }
           const take = await saveTake(dir, graph.revision, id, slot, takeId, res, job, node.settings, cost, node.type);
+          // The card's small copy, so a canvas of many boards never loads every full image.
+          if (take.kind === "image") await ensurePreview(dir, take.asset, CARD_PREVIEW);
           done.add(slotKey(id, slot));
           rec.completed.push(slotKey(id, slot));
           rec.takes.push({ node: id, take: take.id, asset: take.asset });

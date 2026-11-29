@@ -18,6 +18,9 @@ Usage: gpt-image studio <command> [graph] [options]
   create --spec <json|@file|->         Create from {name, slug?, nodes, connections, groups, copy_from?}
   edit <graph> --ops <json|@file|->    Apply ops together or not at all [--expect-revision N]
   place <graph> --x N --y N | --clear  Where the graph's board sits on the folder's shared canvas
+  attention [--limit n]                What needs someone across every graph: open comments, failures,
+                                       images without a verdict
+  previews [graph...]                  Make missing card previews (512 px) for image takes
   run <graph> [--scope all|id|id+] [--nodes a,b] [--new-take] [--concurrency 1-3]
               [--dry-run] [--resume] [--stop] [--wait seconds] [--foreground]
               [--max-run-cost dollars] [--max-day-cost dollars]   (lower the spend limits only)
@@ -140,6 +143,18 @@ ${memory}` : "");
         const ops = await jsonArg(flags.ops, "ops");
         const r = await editGraph(need(pos, 1, "graph slug"), Array.isArray(ops) ? ops : [ops], { ...who, expectRevision: num(flags["expect-revision"]) });
         out(r, editText(r));
+        return 0;
+      }
+      case "attention": {
+        const { folderAttention, attentionText } = await import("./attention.js");
+        const r = await folderAttention(resolveProject(who.project));
+        out(r, attentionText(r, num(flags.limit) ?? 40));
+        return 0;
+      }
+      case "previews": {
+        const { backfillPreviews } = await import("./previews.js");
+        const r = await backfillPreviews(resolveProject(who.project), pos.slice(1));
+        out(r, `Card previews: ${r.made} made, ${r.had} already there${r.failed ? `, ${r.failed} unreadable image(s)` : ""}.`);
         return 0;
       }
       case "place": {

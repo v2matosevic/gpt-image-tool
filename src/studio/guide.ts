@@ -32,6 +32,12 @@ How to work:
    handoff node to write a build package for the coding agent. When the build exists, attach its
    screenshot with an implementation node.
 
+What the owner sees: in ADE every graph of a folder is a board on one canvas, side by side. Name
+graphs and stages for a person reading them all at once, and keep one piece of work per graph. Asked to
+look at Studio work, start with ${tool("attention")}: one call over every graph lists his open comments,
+failed nodes and images without a verdict. Answer a comment with a note op on the same node and mark
+it addressed with {op:"set", node:"<note>", settings:{resolved:true}}.
+
 Rules that save quota, money and mistakes:
 - Every node renders on the ChatGPT subscription unless it says renderer:"api", or is a finish node.
   The subscription is free, uses gpt-image-2, and ignores quality and size: it reports "low" for every

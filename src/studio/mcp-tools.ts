@@ -38,6 +38,15 @@ export function registerStudioTools(server: McpServer) {
     return guide(a.topic ?? "all") + (memory ? `\n\n# What this project has learned\n\n${memory}` : "");
   }));
 
+  server.registerTool("studio_attention", {
+    title: "What needs attention across the folder",
+    description: "One call over every graph in the project: comments a person left that nobody has resolved, nodes whose last attempt failed, and images whose newest take has no verdict. Start here when asked to look at Studio work; then read one graph with studio_get.",
+    inputSchema: { project, limit: z.number().int().min(1).max(200).optional().describe("Item lines to show, most pressing first (default 40).") },
+  }, wrap(async a => {
+    const { folderAttention, attentionText } = await import("./attention.js");
+    return attentionText(await folderAttention(resolveProject(a.project)), a.limit ?? 40);
+  }));
+
   server.registerTool("studio_list", {
     title: "List Studio graphs",
     description: "Graphs in a project with revision, size and last run, and the project's canon entries (named characters, places, products, looks). all_projects lists every folder on this machine that has graphs instead.",

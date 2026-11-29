@@ -258,21 +258,8 @@ async function summarize(dir: string, rec: RunRecord) {
 
 // ---------------------------------------------------------------- view
 
-export async function ensurePreview(dir: string, rel: string, size = 384): Promise<string | null> {
-  const src = resolve(dir, rel);
-  const out = join(paths(dir).previews, `${toPosix(rel).replace(/[^a-z0-9.-]+/gi, "_")}-${size}.png`);
-  if (existsSync(out)) return out;
-  try {
-    const { decodeRGBA, resizeRGBA } = await import("../imageops.js");
-    const { encodePng } = await import("../bgremove.js");
-    const img = await decodeRGBA(await readFile(src));
-    const scale = Math.min(1, size / Math.max(img.width, img.height));
-    const small = scale < 1 ? resizeRGBA(img, Math.max(1, Math.round(img.width * scale)), Math.max(1, Math.round(img.height * scale))) : img;
-    await mkdir(paths(dir).previews, { recursive: true });
-    await writeFile(out, encodePng(small));
-    return out;
-  } catch { return null; }
-}
+export { ensurePreview } from "./previews.js";
+import { ensurePreview } from "./previews.js";
 
 export async function viewGraph(slug: string, opts: Who & { nodes?: string[]; allTakes?: boolean; overlays?: Array<"grid" | "palette" | "histogram"> } = {}) {
   const project = resolveProject(opts.project);

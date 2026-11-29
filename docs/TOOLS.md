@@ -23,7 +23,7 @@ CLI equivalents: `--backend apikey --image-model flare` or `--image-model sunbur
 
 ## MCP tools
 
-Version 0.7.0 exposes twenty-two tools: thirteen image tools and nine Studio tools. All image-producing tools **save to disk and return the path(s)**. The branding tools arrived in v0.6.0 and the Studio tools in v0.7.0; earlier tags retain their previous tool sets.
+Version 0.7.0 exposes twenty-two tools: thirteen image tools and nine Studio tools. The next release adds `studio_attention` (twenty-three). All image-producing tools **save to disk and return the path(s)**. The branding tools arrived in v0.6.0 and the Studio tools in v0.7.0; earlier tags retain their previous tool sets.
 
 ### Branding tools
 
@@ -174,6 +174,7 @@ Node-graph workflows. The subscription renders by default; a node uses the paid 
 | Tool | Purpose | Key inputs |
 | --- | --- | --- |
 | `studio_guide` | Node types with every setting, ops, running, handoff, shot language, worked example; topic `renderer` for the paid API rule, ladder, costs and limits | `topic`, `renderer` |
+| `studio_attention` | What needs someone across every graph of a project: a person's open comments first, then failed nodes, other open notes, and image takes whose newest version has no verdict | `project`, `limit` (item lines, default 40) |
 | `studio_list` | Graphs in a project, or every folder with graphs | `project`, `all_projects` |
 | `studio_get` | Text snapshot, or one node in full with take paths | `graph`, `node` |
 | `studio_create` | Create from nodes (your refs) and connections, all or nothing; or `copy_from` another graph; or a `recipe` | `name`, `nodes`, `connections`, `groups`, `copy_from`, `recipe`, `subject`, `path` |

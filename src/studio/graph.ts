@@ -598,7 +598,7 @@ async function applyOne(graph: GraphFile, state: StateFile, op: Op, path: string
       const target = findNode(graph, on, `${path}.on`);
       const text = str(op, "text", path)!;
       const id = typeof op.id === "string" ? op.id : freshId(graph, "note");
-      const settings: Record<string, unknown> = { text, on, author: typeof op.author === "string" ? op.author : ctx.actor };
+      const settings: Record<string, unknown> = { text, on, author: typeof op.author === "string" ? op.author : ctx.actor, ...(ctx.human ? { human: true } : {}) };
       const node = await addNode(graph, state, ctx, { id, type: "note", settings }, path, placed);
       let takeRef: string | undefined;
       if (op.take !== undefined) {
